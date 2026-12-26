@@ -4,21 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sudoku and Minesweeper</title>
-<meta name="claude:search" content="A two-game puzzle page with Sudoku and Minesweeper in soft pastel mint, pink, butter yellow and baby blue, all in lowercase, with a muted dark mode and a sun/moon button to switch between them. Sudoku comes in Hard, Expert and Evil, where Evil is a killer sudoku with dashed sum cages, and it has pencil notes, undo, hints and a timer. Minesweeper has Beginner, Intermediate and Expert boards, a timer, a first click that always opens a clear patch, and chord clicking on numbers to clear around them. A tricks page explains advanced patterns like x-wing, y-wing, the killer 45 rule and minesweeper 1-1, 1-2, 1-2-1, 1-2-2-1, 2-3-2, 1-3-1 corner and 50/50 spotting, with small diagrams.">
+<meta name="claude:search" content="A two-game puzzle page with Sudoku and Minesweeper in soft pastel mint, pink, butter yellow and baby blue, all in lowercase, with five pastel colour sets that each have a muted dark version, a colour button, and a sun/moon button to switch between them. Sudoku comes in Hard, Expert and Evil, where Evil is a killer sudoku with dashed sum cages, and it has pencil notes, undo, hints and a timer. Minesweeper has Beginner, Intermediate and Expert boards, a timer, a first click that always opens a clear patch, and chord clicking on numbers to clear around them. A tricks page explains advanced patterns like x-wing, y-wing, the killer 45 rule and minesweeper 1-1, 1-2, 1-2-1, 1-2-2-1, 2-3-2, 1-3-1 corner and 50/50 spotting, with small diagrams.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--l-bg:#d3e8f8;--l-panel:#fde5d8;--l-btn:#f9d6c4;--l-btnh:#f4c8b2;--l-thin:#f0cfbd;--l-peer:#fdf0c4;--l-same:#d4efd9;--l-tile:#c9e6d2;--l-hi:#e2f4e7;--l-lo:#a3cdb1;
---bg:light-dark(var(--l-bg),#2b2f3d);--panel:light-dark(var(--l-panel),#363a4b);--ink:light-dark(#4b4763,#ece8f4);--muted:light-dark(#948eab,#a7a3bd);
---line:light-dark(#aca5cc,#7e7a9e);--thin:light-dark(var(--l-thin),#454a5e);--peer:light-dark(var(--l-peer),#3b4757);--same:light-dark(var(--l-same),#5a5442);
+:root{color-scheme:light dark;--d-bg:#2c3442;--d-panel:#43363a;--d-btn:#4f4045;--d-btnh:#5a494e;--d-thin:#554549;--d-peer:#4d4838;--d-same:#3a4a40;--d-tile:#3f5446;--d-hi:#4f6656;--d-lo:#2c3a31;--l-bg:#d3e8f8;--l-panel:#fde5d8;--l-btn:#f9d6c4;--l-btnh:#f4c8b2;--l-thin:#f0cfbd;--l-peer:#fdf0c4;--l-same:#d4efd9;--l-tile:#c9e6d2;--l-hi:#e2f4e7;--l-lo:#a3cdb1;
+--bg:light-dark(var(--l-bg),var(--d-bg));--panel:light-dark(var(--l-panel),var(--d-panel));--ink:light-dark(#4b4763,#ece8f4);--muted:light-dark(#948eab,#a7a3bd);
+--line:light-dark(#aca5cc,#7e7a9e);--thin:light-dark(var(--l-thin),var(--d-thin));--peer:light-dark(var(--l-peer),var(--d-peer));--same:light-dark(var(--l-same),var(--d-same));
 --sel:light-dark(#ffcadb,#6b4a5c);--user:light-dark(#6a8fd3,#a9c6f5);--bad:light-dark(#e3708f,#f0a3b8);--acc:light-dark(#f5aac4,#e5a3bd);--onacc:light-dark(#4b2a3a,#2e1f28);
---btn:light-dark(var(--l-btn),#424760);--btnh:light-dark(var(--l-btnh),#4c5270);--tabs:light-dark(rgba(75,71,99,.08),rgba(255,255,255,.07));
---tile:light-dark(var(--l-tile),#4a5d78);--hi:light-dark(var(--l-hi),#5d7090);--lo:light-dark(var(--l-lo),#333f55);--open:light-dark(var(--l-panel),#2f3342)}
-:root[data-pal=mint]{--l-bg:#fbdce7;--l-panel:#dff3e6;--l-btn:#cdebd7;--l-btnh:#bfe3ca;--l-thin:#c6e3cf;--l-peer:#fdf1c6;--l-same:#e3dafa;--l-tile:#f9d3e1;--l-hi:#fde6ee;--l-lo:#e3a9be}
-:root[data-pal=lavender]{--l-bg:#fdf0c6;--l-panel:#ece4f8;--l-btn:#ded3f3;--l-btnh:#d3c6ef;--l-thin:#dbd0ed;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#fbe9b5;--l-hi:#fdf4d6;--l-lo:#e3cc86}
-:root[data-pal=sky]{--l-bg:#fde0cf;--l-panel:#dcecfb;--l-btn:#cadff5;--l-btnh:#bcd5f1;--l-thin:#c4d9ee;--l-peer:#fdf1c6;--l-same:#d4efd9;--l-tile:#fdd9c8;--l-hi:#fee9df;--l-lo:#e9b49c}
-:root[data-pal=butter]{--l-bg:#d8f0e2;--l-panel:#fcf5dc;--l-btn:#f4e9c4;--l-btnh:#ede0b2;--l-thin:#ebe0bf;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#cfe3fa;--l-hi:#e4effc;--l-lo:#a9c4e6}
+--btn:light-dark(var(--l-btn),var(--d-btn));--btnh:light-dark(var(--l-btnh),var(--d-btnh));--tabs:light-dark(rgba(75,71,99,.08),rgba(255,255,255,.07));
+--tile:light-dark(var(--l-tile),var(--d-tile));--hi:light-dark(var(--l-hi),var(--d-hi));--lo:light-dark(var(--l-lo),var(--d-lo));--open:light-dark(var(--l-panel),var(--d-panel))}
+:root[data-pal=mint]{--d-bg:#3f3039;--d-panel:#2f3e36;--d-btn:#3a4b41;--d-btnh:#44574c;--d-thin:#42524a;--d-peer:#4d4838;--d-same:#403a55;--d-tile:#573e4a;--d-hi:#6a4c5a;--d-lo:#3a2932;--l-bg:#fbdce7;--l-panel:#dff3e6;--l-btn:#cdebd7;--l-btnh:#bfe3ca;--l-thin:#c6e3cf;--l-peer:#fdf1c6;--l-same:#e3dafa;--l-tile:#f9d3e1;--l-hi:#fde6ee;--l-lo:#e3a9be}
+:root[data-pal=lavender]{--d-bg:#39362c;--d-panel:#363247;--d-btn:#413c55;--d-btnh:#4b4561;--d-thin:#48425b;--d-peer:#34445a;--d-same:#3a4a40;--d-tile:#55503a;--d-hi:#686246;--d-lo:#3a3727;--l-bg:#fdf0c6;--l-panel:#ece4f8;--l-btn:#ded3f3;--l-btnh:#d3c6ef;--l-thin:#dbd0ed;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#fbe9b5;--l-hi:#fdf4d6;--l-lo:#e3cc86}
+:root[data-pal=sky]{--d-bg:#40332e;--d-panel:#2e3a4b;--d-btn:#384659;--d-btnh:#425267;--d-thin:#3f4c5e;--d-peer:#4d4838;--d-same:#3a4a40;--d-tile:#57443c;--d-hi:#6b554b;--d-lo:#3b2e28;--l-bg:#fde0cf;--l-panel:#dcecfb;--l-btn:#cadff5;--l-btnh:#bcd5f1;--l-thin:#c4d9ee;--l-peer:#fdf1c6;--l-same:#d4efd9;--l-tile:#fdd9c8;--l-hi:#fee9df;--l-lo:#e9b49c}
+:root[data-pal=butter]{--d-bg:#2d3a33;--d-panel:#3d3a2e;--d-btn:#4a4636;--d-btnh:#555040;--d-thin:#514c3e;--d-peer:#34445a;--d-same:#3a4a40;--d-tile:#3f4e63;--d-hi:#50627a;--d-lo:#2c3646;--l-bg:#d8f0e2;--l-panel:#fcf5dc;--l-btn:#f4e9c4;--l-btnh:#ede0b2;--l-thin:#ebe0bf;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#cfe3fa;--l-hi:#e4effc;--l-lo:#a9c4e6}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -118,9 +118,7 @@ main{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw) 40px}
 #theme:hover{background:var(--panel)}
 #theme svg{width:22px;height:22px}
 #pal{border:0;background:var(--tabs);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
-#pal i{width:24px;height:24px;border-radius:50%;background:conic-gradient(var(--l-panel) 0 50%,var(--l-bg) 0);box-shadow:inset 0 0 0 2px var(--line)}
-:root[data-theme=dark] #pal{display:none}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #pal{display:none}}
+#pal i{width:24px;height:24px;border-radius:50%;background:conic-gradient(var(--panel) 0 50%,var(--bg) 0);box-shadow:inset 0 0 0 2px var(--line)}
 /* tricks */
 .tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 #tricks h2{font-size:22px;margin:28px 0 14px;font-weight:600}
