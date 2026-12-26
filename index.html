@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku and Minesweeper</title>
+<meta name="claude:search" content="A two-game puzzle page with Sudoku and Minesweeper in soft pastel mint, pink, butter yellow and baby blue, all in lowercase, with a muted dark mode and a sun/moon button to switch between them. Sudoku comes in Hard, Expert and Evil, where Evil is a killer sudoku with dashed sum cages, and it has pencil notes, undo, hints and a timer. Minesweeper has Beginner, Intermediate and Expert boards, a timer, a first click that always opens a clear patch, and chord clicking on numbers to clear around them. A tricks page explains advanced patterns like x-wing, y-wing, the killer 45 rule and minesweeper 1-1, 1-2, 1-2-1, 1-2-2-1, 2-3-2, 1-3-1 corner and 50/50 spotting, with small diagrams.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--l-bg:#d3e8f8;--l-panel:#fde5d8;--l-btn:#f9d6c4;--l-btnh:#f4c8b2;--l-thin:#f0cfbd;--l-peer:#fdf0c4;--l-same:#d4efd9;--l-tile:#c9e6d2;--l-hi:#e2f4e7;--l-lo:#a3cdb1;
+--bg:light-dark(var(--l-bg),#2b2f3d);--panel:light-dark(var(--l-panel),#363a4b);--ink:light-dark(#4b4763,#ece8f4);--muted:light-dark(#948eab,#a7a3bd);
+--line:light-dark(#aca5cc,#7e7a9e);--thin:light-dark(var(--l-thin),#454a5e);--peer:light-dark(var(--l-peer),#3b4757);--same:light-dark(var(--l-same),#5a5442);
+--sel:light-dark(#ffcadb,#6b4a5c);--user:light-dark(#6a8fd3,#a9c6f5);--bad:light-dark(#e3708f,#f0a3b8);--acc:light-dark(#f5aac4,#e5a3bd);--onacc:light-dark(#4b2a3a,#2e1f28);
+--btn:light-dark(var(--l-btn),#424760);--btnh:light-dark(var(--l-btnh),#4c5270);--tabs:light-dark(rgba(75,71,99,.08),rgba(255,255,255,.07));
+--tile:light-dark(var(--l-tile),#4a5d78);--hi:light-dark(var(--l-hi),#5d7090);--lo:light-dark(var(--l-lo),#333f55);--open:light-dark(var(--l-panel),#2f3342)}
+:root[data-pal=mint]{--l-bg:#fbdce7;--l-panel:#dff3e6;--l-btn:#cdebd7;--l-btnh:#bfe3ca;--l-thin:#c6e3cf;--l-peer:#fdf1c6;--l-same:#e3dafa;--l-tile:#f9d3e1;--l-hi:#fde6ee;--l-lo:#e3a9be}
+:root[data-pal=lavender]{--l-bg:#fdf0c6;--l-panel:#ece4f8;--l-btn:#ded3f3;--l-btnh:#d3c6ef;--l-thin:#dbd0ed;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#fbe9b5;--l-hi:#fdf4d6;--l-lo:#e3cc86}
+:root[data-pal=sky]{--l-bg:#fde0cf;--l-panel:#dcecfb;--l-btn:#cadff5;--l-btnh:#bcd5f1;--l-thin:#c4d9ee;--l-peer:#fdf1c6;--l-same:#d4efd9;--l-tile:#fdd9c8;--l-hi:#fee9df;--l-lo:#e9b49c}
+:root[data-pal=butter]{--l-bg:#d8f0e2;--l-panel:#fcf5dc;--l-btn:#f4e9c4;--l-btnh:#ede0b2;--l-thin:#ebe0bf;--l-peer:#dcebfa;--l-same:#d4efd9;--l-tile:#cfe3fa;--l-hi:#e4effc;--l-lo:#a9c4e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);text-transform:lowercase;font:16px/1.5 Outfit,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;text-transform:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{cursor:default}
+
+.top{max-width:1120px;margin:0 auto;padding:28px max(16px,4vw) 18px;display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;color:var(--ink)}
+h1{margin:0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:700;letter-spacing:-.01em}
+.tabs{display:flex;background:var(--tabs);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;color:var(--muted);padding:10px 22px;border-radius:999px;font-weight:600;min-height:44px}
+.tabs button[aria-selected=true]{background:var(--panel);color:var(--ink)}
+main{max-width:1120px;margin:0 auto;padding:0 max(16px,4vw) 40px}
+.game{background:var(--panel);border-radius:22px;padding:clamp(14px,3vw,28px);box-shadow:0 18px 50px rgba(80,70,120,.12)}
+
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.seg{display:flex;background:var(--btn);border-radius:12px;padding:4px;gap:2px}
+.seg button{border:0;background:none;padding:8px 14px;border-radius:9px;min-height:40px;font-weight:500;color:var(--muted)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,40,.18)}
+.stats{display:flex;flex-wrap:wrap;gap:18px;align-items:center;color:var(--muted)}
+.stats b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;font-size:22px}
+.ico{display:flex;align-items:center;gap:6px}.ico svg{width:20px;height:20px;color:var(--ink)}
+.ghost{border:0;background:var(--btn);border-radius:10px;padding:8px 16px;min-height:40px;font-weight:500}
+.ghost:hover{background:var(--btnh)}
+.primary{border:0;background:var(--acc);color:var(--onacc);border-radius:12px;padding:12px 22px;font-weight:600;min-height:48px}
+.primary:hover{filter:brightness(1.06)}
+
+/* sudoku */
+.play{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.play{grid-template-columns:minmax(0,1fr) 280px;align-items:start}}
+.bw{position:relative;container-type:inline-size;width:100%;max-width:620px;margin:0 auto}
+.sb{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));aspect-ratio:1;border:3px solid var(--line);border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.c{--cb:var(--panel);background:var(--cb);position:relative;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);display:grid;place-items:center;font-size:6.4cqi;cursor:pointer}
+.c:nth-child(9n){border-right:0}
+.c:nth-child(9n+3),.c:nth-child(9n+6){border-right:2px solid var(--line)}
+.c:nth-child(n+19):nth-child(-n+27),.c:nth-child(n+46):nth-child(-n+54){border-bottom:2px solid var(--line)}
+.c:nth-child(n+73){border-bottom:0}
+.c.peer{--cb:var(--peer)}.c.same{--cb:var(--same)}.c.sel{--cb:var(--sel)}
+.v{color:var(--user);font-weight:500;line-height:1;position:relative}
+.g .v{color:var(--ink);font-weight:600}
+.bad .v{color:var(--bad)}
+.nt{position:absolute;inset:5%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:2.4cqi;color:var(--muted);line-height:1}
+.nt span{display:grid;place-items:center}
+.nt .hl{color:var(--user);font-weight:700}
+.killer .nt{inset:26% 6% 3% 10%}
+.killer .v{top:.08em}
+.cage{position:absolute;border:1.5px dashed var(--muted);pointer-events:none}
+.sum{position:absolute;top:1px;left:2px;font-size:2.3cqi;font-style:normal;font-weight:600;line-height:1.1;padding:0 2px;background:var(--cb);color:var(--ink);z-index:1}
+.cover{position:absolute;inset:0;background:var(--panel);border:3px solid var(--line);border-radius:8px;display:grid;place-content:center;justify-items:center;text-align:center;gap:4px;padding:20px;z-index:2}
+.cover.soft{background:color-mix(in srgb,var(--panel) 90%,transparent)}
+.cover p{margin:0;color:var(--muted)}
+.cover .big{font-size:clamp(24px,5cqi,34px);font-weight:700;color:var(--ink);line-height:1.1}
+.cover .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.cover .primary{margin-top:14px}.cover .row .primary{margin-top:0}
+.side{display:flex;flex-direction:column;gap:16px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools button{border:0;background:var(--btn);border-radius:12px;min-height:66px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:14px;font-weight:500;position:relative}
+.tools button:hover:not(:disabled){background:var(--btnh)}
+.tools button:disabled{opacity:.4}
+.tools svg{width:22px;height:22px}
+#sd-notes[aria-pressed=true],#ms-flag[aria-pressed=true]{background:var(--sel);color:var(--ink);box-shadow:inset 0 0 0 2px var(--acc)}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media(min-width:820px){.pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.pad button{border:0;background:var(--btn);border-radius:12px;min-height:56px;display:grid;place-content:center;justify-items:center;line-height:1;gap:4px;padding:6px 0}
+.pad button:hover:not(:disabled){background:var(--btnh)}
+.pad b{font-size:clamp(22px,4vw,30px);font-weight:600;color:var(--user)}
+.pad small{font-size:13px;color:var(--muted);min-height:13px}
+.pad button:disabled{opacity:.3}
+@media(min-width:820px){.pad button{min-height:76px}}
+.opt{display:flex;align-items:center;gap:10px;color:var(--muted);min-height:44px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.side .primary{width:100%}
+.note{font-size:14px;color:var(--muted);margin:0}
+
+/* minesweeper */
+.mw{overflow-x:auto;padding-bottom:4px}
+.mb{--cs:clamp(24px,calc((min(100vw,1120px) - 120px) / var(--w)),40px);display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs);width:max-content;margin:0 auto;border:3px solid var(--line);border-radius:8px;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.m{background:var(--tile);box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo);display:grid;place-items:center;font-weight:700;font-size:calc(var(--cs) * .56);line-height:1;cursor:pointer;color:var(--ink);position:relative}
+.m:hover:not(.o){background:var(--hi)}
+.m.o{background:var(--open);box-shadow:inset 0 0 0 .5px var(--thin);cursor:default}
+.m.n1,.m.n2,.m.n3,.m.n4,.m.n5,.m.n6,.m.n7,.m.n8{cursor:pointer}
+.m svg{width:66%;height:66%;grid-area:1/1}
+.m .x{width:80%;height:80%}
+.boom{background:var(--bad)!important;color:var(--onacc)}
+.n1{color:light-dark(#5f86cf,#a9c6f5)}.n2{color:light-dark(#5aa877,#a5dcb6)}.n3{color:light-dark(#e06f90,#f5aac0)}.n4{color:light-dark(#9179c9,#cbbaf0)}
+.n5{color:light-dark(#d08a4c,#f2c49a)}.n6{color:light-dark(#4fa5a5,#9fd9d9)}.n7{color:var(--ink)}.n8{color:var(--muted)}
+.mtools{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.mtools .tools{display:flex}
+#ms-flag{border:0;background:var(--btn);border-radius:12px;min-height:48px;padding:0 18px;display:flex;align-items:center;gap:8px;font-weight:500;position:relative}
+#ms-flag svg{width:20px;height:20px}
+.status{text-align:center;color:var(--muted);margin:14px 0 0}
+.status:empty{display:none}.status.won{color:var(--user);font-weight:600;font-size:18px}
+.status.lost{color:var(--bad);font-weight:600}
+.right{display:flex;align-items:center;gap:10px}
+#theme{border:0;background:var(--tabs);border-radius:999px;width:52px;height:52px;display:grid;place-items:center;color:var(--ink)}
+#theme:hover{background:var(--panel)}
+#theme svg{width:22px;height:22px}
+#pal{border:0;background:var(--tabs);border-radius:999px;width:52px;height:52px;display:grid;place-items:center}
+#pal i{width:24px;height:24px;border-radius:50%;background:conic-gradient(var(--l-panel) 0 50%,var(--l-bg) 0);box-shadow:inset 0 0 0 2px var(--line)}
+:root[data-theme=dark] #pal{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #pal{display:none}}
+/* tricks */
+.tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
+#tricks h2{font-size:22px;margin:28px 0 14px;font-weight:600}
+.tk{background:var(--btn);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tk h3{margin:0;font-size:19px;font-weight:600}
+.tk p{margin:0;color:var(--muted);font-size:15px;line-height:1.45}
+.fig{display:flex;justify-content:center;margin-bottom:6px}
+.sg{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));width:100%;max-width:300px;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.k{aspect-ratio:1;position:relative;display:grid;place-items:center;border-right:1px solid var(--thin);border-bottom:1px solid var(--thin);--cb:var(--panel);background:var(--cb);line-height:1}
+.k:nth-child(9n){border-right:0}
+.sg[style*="--c:3"] .k:nth-child(3n){border-right:0}
+.sg[style*="--c:3"] .k{font-size:28px}
+.sg[style*="--c:3"]{max-width:190px}.sg[style*="--c:9"]{max-width:380px}
+.k.rb{border-right:2px solid var(--line)}.k.bb{border-bottom:2px solid var(--line)}
+.bg-a{--cb:var(--sel)!important}.bg-b{--cb:var(--peer)!important}.bg-c{--cb:var(--same)!important}.bg-d{--cb:var(--btnh)!important}
+.k b{font-weight:600;font-size:clamp(14px,4.4vw,20px)}
+.sg[style*="--c:3"] .k b{font-size:26px}
+.k b.new{color:var(--user)}
+.k em{position:absolute;top:3px;left:4px;font-style:normal;font-size:13px;font-weight:600}
+.ns{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(7px,1.9vw,10px);color:var(--muted);text-align:center}
+.ns span,.few span{display:grid;place-items:center}
+.few{display:flex;gap:2px;font-size:clamp(11px,3vw,15px);color:var(--muted)}
+.h{color:var(--user);font-weight:700}
+.x{color:var(--bad);text-decoration:line-through;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:var(--panel);border-radius:10px;padding:6px 10px;font-size:14px;color:var(--muted)}
+.chips b{color:var(--ink);font-size:16px}.chips i{font-style:normal;color:var(--user);font-weight:600;margin-left:4px}
+.mg{--cs:34px;display:grid;grid-template-columns:repeat(var(--w),var(--cs));grid-auto-rows:var(--cs);border:2px dashed var(--muted);border-radius:6px;overflow:hidden}
+.mg.w-left{border-left:4px solid var(--line)}.mg.w-top{border-top:4px solid var(--line)}
+.mg .m{cursor:default}.mg .m:hover:not(.o){background:var(--tile)}
+.mg .dim{opacity:.55}
+.mg .ded{background:var(--sel)!important}
+.mg .safe{background:var(--same)!important;color:var(--user)}
+.mg .q{color:var(--muted);font-size:20px}
+.key{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;color:var(--muted);font-size:14px}
+.key i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:6px;vertical-align:-3px;font-style:normal}
+.kb{background:var(--peer)}.kf{background:var(--sel)}.ks{background:var(--same)}
+.kx{width:auto!important;height:auto!important;color:var(--bad);text-decoration:line-through;font-weight:700}
+@media(max-width:520px){.seg button{padding:8px 10px}.stats b{font-size:20px}}
+</style>
+<script>try{const t=localStorage.getItem('sm-theme');if(t)document.documentElement.dataset.theme=t;const p=localStorage.getItem('sm-pal');if(p)document.documentElement.dataset.pal=p}catch(e){}</script>
+</head>
+<body>
+<header class="top">
+  <h1>Sudoku and Minesweeper</h1>
+  <div class="right">
+    <nav class="tabs" role="tablist" aria-label="Game">
+      <button type="button" role="tab" id="tab-sudoku" aria-selected="true">Sudoku</button>
+      <button type="button" role="tab" id="tab-mines" aria-selected="false">Minesweeper</button>
+      <button type="button" role="tab" id="tab-tricks" aria-selected="false">tricks</button>
+    </nav>
+    <button type="button" id="pal" aria-label="change colours"><i></i></button>
+    <button type="button" id="theme" aria-label="switch light or dark"></button>
+  </div>
+</header>
+
+<main>
+  <section class="game" id="sudoku" aria-label="Sudoku">
+    <div class="bar">
+      <div class="seg" id="sd-diff" role="group" aria-label="Difficulty">
+        <button type="button" data-d="hard" aria-pressed="true">Hard</button>
+        <button type="button" data-d="expert" aria-pressed="false">Expert</button>
+        <button type="button" data-d="evil" aria-pressed="false">Evil</button>
+      </div>
+      <div class="stats">
+        <b id="sd-time">0:00</b>
+        <button type="button" class="ghost" id="sd-pause">pause</button>
+      </div>
+    </div>
+    <div class="play">
+      <div class="bw">
+        <div class="sb" id="sd-board" role="grid" aria-label="Sudoku grid"></div>
+        <div class="cover" id="sd-cover" hidden></div>
+      </div>
+      <div class="side">
+        <div class="tools">
+          <button type="button" id="sd-undo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>Undo</button>
+          <button type="button" id="sd-erase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H9L4.5 15.5a2 2 0 010-2.8L13 4.2a2 2 0 012.8 0l4 4a2 2 0 010 2.8L12 18.8"/><path d="M9 9.5l6 6"/></svg>Erase</button>
+          <button type="button" id="sd-notes" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5a2.1 2.1 0 013 3L8 18l-4 1 1-4z"/><path d="M14 6l3 3"/></svg>Notes</button>
+          <button type="button" id="sd-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>Hint</button>
+        </div>
+        <div class="pad" id="sd-pad" aria-label="Numbers"></div>
+        <button type="button" class="primary" id="sd-new">New game</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="game" id="mines" aria-label="Minesweeper" hidden>
+    <div class="bar">
+      <div class="seg" id="ms-diff" role="group" aria-label="Board size">
+        <button type="button" data-l="beginner" aria-pressed="true">Beginner</button>
+        <button type="button" data-l="intermediate" aria-pressed="false">Intermediate</button>
+        <button type="button" data-l="expert" aria-pressed="false">Expert</button>
+      </div>
+      <div class="stats">
+        <span class="ico"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 3.2l8 3.3-8 3.4z" fill="var(--acc)"/><path d="M4 17h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><b id="ms-left">10</b></span>
+        <b id="ms-time">0:00</b>
+      </div>
+    </div>
+    <div class="mw"><div class="mb" id="ms-board" role="grid" aria-label="Minefield"></div></div>
+    <p class="status" id="ms-status"></p>
+    <div class="mtools">
+      <button type="button" id="ms-flag" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 3v13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M8 3.2l8 3.3-8 3.4z" fill="var(--acc)"/><path d="M4 17h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>flag</button>
+      <button type="button" class="primary" id="ms-new">New game</button>
+    </div>
+  </section>
+  <section class="game" id="tricks" aria-label="Tricks" hidden>
+    <div class="bar">
+      <div class="seg" id="tk-seg" role="group" aria-label="Game">
+        <button type="button" data-k="sudoku" aria-pressed="true">sudoku</button>
+        <button type="button" data-k="mines" aria-pressed="false">minesweeper</button>
+      </div>
+      <p class="key"><i class="kb"></i>pattern <i class="kx">4</i>cross off <i class="kf"></i>mine <i class="ks"></i>safe</p>
+    </div>
+    <div id="tk-sudoku"></div>
+    <div id="tk-mines" hidden></div>
+  </section>
+</main>
+
+<script src="sudoku.js"></script>
+<script src="minesweeper.js"></script>
+<script src="tricks.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const root = document.documentElement, mq = matchMedia('(prefers-color-scheme: dark)');
+  const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+  const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>';
+  const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : mq.matches;
+  const paintTheme = () => { $('theme').innerHTML = isDark() ? SUN : MOON; };
+  $('theme').onclick = () => {
+    const t = isDark() ? 'light' : 'dark';
+    root.dataset.theme = t;
+    try { localStorage.setItem('sm-theme', t); } catch (e) {}
+    paintTheme();
+  };
+  const PALS = ['peach', 'mint', 'lavender', 'sky', 'butter'];
+  $('pal').onclick = () => {
+    const now = PALS.indexOf(root.dataset.pal || 'peach');
+    const next = PALS[(now + 1) % PALS.length];
+    root.dataset.pal = next;
+    try { localStorage.setItem('sm-pal', next); } catch (e) {}
+  };
+  mq.addEventListener('change', paintTheme);
+  new MutationObserver(paintTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  paintTheme();
+  const KEY = 'sudoku-mines-v1';
+  let active = 'sudoku';
+  function show(name) {
+    if (name !== 'minesweeper' && name !== 'tricks') name = 'sudoku';
+    active = name;
+    $('sudoku').hidden = name !== 'sudoku';
+    $('mines').hidden = name !== 'minesweeper';
+    $('tricks').hidden = name !== 'tricks';
+    $('tab-sudoku').setAttribute('aria-selected', name === 'sudoku');
+    $('tab-mines').setAttribute('aria-selected', name === 'minesweeper');
+    $('tab-tricks').setAttribute('aria-selected', name === 'tricks');
+  }
+  const go = name => { show(name); try { if (location.hash.slice(1) !== name) location.hash = name; } catch (e) {} store(); };
+  $('tab-sudoku').onclick = () => go('sudoku');
+  $('tab-mines').onclick = () => go('minesweeper');
+  $('tab-tricks').onclick = () => go('tricks');
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+  const state = () => ({ v: 1, active, sd: SudokuGame.save(), ms: MinesGame.save() });
+  function store() { try { localStorage.setItem(KEY, JSON.stringify(state())); } catch (e) {} }
+  document.addEventListener('gamechange', store);
+  addEventListener('pagehide', store);
+  setInterval(() => {
+    if (document.hidden) return;
+    if (active === 'sudoku') SudokuGame.tick(); else if (active === 'minesweeper') MinesGame.tick();
+  }, 1000);
+  setInterval(store, 5000);
+  addEventListener('keydown', e => { if (active === 'sudoku') SudokuGame.key(e); });
+
+  const start = data => {
+    let d = data && data.v ? data : null;
+    if (!d) { try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {} }
+    SudokuGame.load(d && d.sd);
+    MinesGame.load(d && d.ms);
+    const h = location.hash.slice(1);
+    show(['sudoku', 'minesweeper', 'tricks'].includes(h) ? h : (d && d.active) || 'sudoku');
+  };
+  window.claude?.hot?.snapshot(state);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
